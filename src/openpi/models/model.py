@@ -312,7 +312,12 @@ def restore_params(
 
     with ocp.PyTreeCheckpointer() as ckptr:
         metadata = ckptr.metadata(params_path)
-        item = {"params": metadata["params"]}
+        # Fix: Handle StepMetadata object correctly
+        if hasattr(metadata, 'item_metadata') and hasattr(metadata.item_metadata, 'tree'):
+            params_metadata = metadata.item_metadata.tree["params"]
+        else:
+            params_metadata = metadata["params"]  # fallback for older format
+        item = {"params": params_metadata}
 
         params = ckptr.restore(
             params_path,
